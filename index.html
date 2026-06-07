@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amib International - Automated Inventory System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(226, 232, 240, 0.8);
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.04);
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* --- LOGIN PAGE STYLING --- */
+        #login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #6366f1 0%, #0f172a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 40px;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .login-card h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .login-card h2 span {
+            color: var(--primary);
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .login-field {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        /* --- APP CONTAINER --- */
+        #app-wrapper {
+            display: none;
+        }
+
+        /* --- HEADER SECTION --- */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 20px 30px;
+            border-radius: var(--radius);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .brand h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+            letter-spacing: -0.5px;
+        }
+
+        .brand h1 span {
+            color: var(--primary);
+        }
+
+        .brand p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .real-time-clock {
+            background: linear-gradient(135deg, var(--dark) 0%, #1e293b 100%);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 13px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- NAVIGATION BAR --- */
+        nav {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(99, 102, 241, 0.08);
+            color: var(--primary);
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- SYSTEM APP PANELS --- */
+        .app-panel {
+            display: none;
+        }
+
+        .app-panel.active-panel {
+            display: block;
+        }
+
+        /* --- DASHBOARD LAYOUT --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- AUTOMATED FORM STYLING --- */
+        .form-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-group, .stock-adder-bar {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            background-color: #fff;
+            color: var(--dark);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+            width: 100%;
+            justify-content: center;
+            margin-top: 15px;
+            padding: 14px;
+            font-size: 16px;
+        }
+        .btn-success:hover { background: #0d9488; }
+
+        .btn-secondary { background: #e2e8f0; color: var(--dark); }
+        .btn-secondary:hover { background: #cbd5e1; }
+
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: var(--danger-dark); }
+
+        .btn-accent { background: #f59e0b; color: white; }
+        .btn-accent:hover { background: #d97706; }
+
+        /* --- TABLES --- */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: rgba(241, 245, 249, 0.6);
+            padding: 14px 16px;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .cart-summary {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px dashed #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* --- RECEIPT PREVIEW --- */
+        .receipt-container {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--glass-border);
+            position: sticky;
+            top: 24px;
+        }
+
+        .receipt-paper {
+            background: #fafafa;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #000;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #000;
+            padding-bottom: 15px;
+        }
+
+        .receipt-header h2 {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .receipt-divider {
+            border-top: 1px dashed #000;
+            margin: 12px 0;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+
+        /* --- STOCK ADMISSION TOOLBAR --- */
+        .stock-adder-bar {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 15px;
+            background: rgba(99, 102, 241, 0.04);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px dashed var(--primary);
+            margin-bottom: 24px;
+            align-items: flex-end;
+        }
+
+        /* --- CLOUD VAULT SYNC BAR --- */
+        .sync-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: rgba(16, 185, 129, 0.06);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px dashed var(--secondary);
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        /* --- PRINT MEDIA RULES --- */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #receipt-print-area, #receipt-print-area * {
+                visibility: visible;
+            }
+            #receipt-print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none;
+                background: #fff;
+            }
+            .printable-ledger-view, .printable-ledger-view * {
+                visibility: visible;
+            }
+            .printable-ledger-view {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="login-overlay">
+    <div class="login-card">
+        <h2>AMIB <span>International</span></h2>
+        <p>Terminal Gateway Authorization</p>
+        
+        <div class="login-field">
+            <label>Operator Username</label>
+            <input type="text" id="login-username" value="admin" placeholder="Enter username (admin)">
+        </div>
+        <div class="login-field">
+            <label>Secure Key Password</label>
+            <input type="password" id="login-password" value="1234" placeholder="Enter security password (1234)">
+        </div>
+        
+        <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:10px;" onclick="validateAppAccess()">
+            <i class="fas fa-sign-in-alt"></i> Grant Terminal Access
+        </button>
+    </div>
+</div>
+
+<div class="container" id="app-wrapper">
+    
+    <header>
+        <div class="brand">
+            <h1>Amib <span>International</span></h1>
+            <p>Automated Enterprise Inventory Hub</p>
+        </div>
+        <div class="header-actions">
+            <div class="real-time-clock" id="live-clock">
+                <i class="far fa-clock"></i> Loading real-time data...
+            </div>
+            <button class="btn btn-secondary" onclick="logOutTerminal()" style="padding: 8px 16px; font-size: 13px;">
+                <i class="fas fa-sign-out-alt"></i> Lock Terminal
+            </button>
+        </div>
+    </header>
+
+    <nav>
+        <button class="nav-btn active" id="btn-term" onclick="switchPanel('terminal')">
+            <i class="fas fa-cash-register"></i> Sales Terminal
+        </button>
+        <button class="nav-btn" id="btn-stock" onclick="switchPanel('stock')">
+            <i class="fas fa-boxes-stacked"></i> Manage Fabric Stock
+        </button>
+        <button class="nav-btn" id="btn-logs" onclick="switchPanel('logs')">
+            <i class="fas fa-chart-line"></i> Audit Ledger Logs
+        </button>
+    </nav>
+
+    <!-- PANEL 1: SALES TERMINAL -->
+    <div id="panel-terminal" class="app-panel active-panel">
+        <div class="dashboard-grid">
+            <div class="main-content">
+                <div class="card">
+                    <div class="card-title">
+                        <div>
+                            <i class="fas fa-shopping-cart" style="color: var(--primary);"></i>
+                            New Sales Automated Terminal
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div>
+                            <label for="product-select">Select Item / Fabric Stock</label>
+                            <select id="product-select" onchange="updateUnitPrice()">
+                            </select>
+                        </div>
+                        <div>
+                            <label for="item-price">Unit Price (₦) <span style="color:var(--primary); font-size:11px;">(Editable)</span></label>
+                            <input type="number" id="item-price">
+                        </div>
+                        <div>
+                            <label for="item-qty">Quantity</label>
+                            <input type="number" id="item-qty" value="1" min="1">
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" onclick="addToCart()">
+                                <i class="fas fa-plus"></i> Add Item
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Unit Price</th>
+                                    <th>Qty</th>
+                                    <th>Total (₦)</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cart-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="cart-summary">
+                        Total Due: ₦<span id="cart-grand-total">0.00</span>
+                    </div>
+
+                    <button class="btn btn-success" onclick="processSale()">
+                        <i class="fas fa-check-circle"></i> Complete Order & Process Receipt
+                    </button>
+                </div>
+            </div>
+
+            <div class="side-content">
+                <div class="receipt-container">
+                    <div class="card-title">
+                        <div>
+                            <i class="fas fa-file-invoice-dollar" style="color: var(--dark);"></i>
+                            Live Terminal Receipt
+                        </div>
+                    </div>
+
+                    <div id="receipt-print-area" class="receipt-paper">
+                        <div class="receipt-header">
+                            <h2>AMIB INTERNATIONAL</h2>
+                            <p>High Quality Textile & General Goods</p>
+                            <p style="font-size: 11px;">Kano, Nigeria</p>
+                        </div>
+                        <div class="receipt-row">
+                            <span>Date:</span>
+                            <span id="receipt-date">--/--/----</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span>Time:</span>
+                            <span id="receipt-time">00:00:00</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span>Invoice No:</span>
+                            <span id="receipt-invoice-id">#AMIB-0000</span>
+                        </div>
+                        <div class="receipt-divider"></div>
+                        
+                        <div id="receipt-items-list">
+                            <p style="text-align: center; color: #888; font-size:12px;">No active processing items</p>
+                        </div>
+                        
+                        <div class="receipt-divider"></div>
+                        <div class="receipt-row" style="font-weight: bold; font-size: 15px;">
+                            <span>GRAND TOTAL:</span>
+                            <span>₦<span id="receipt-total-amount">0.00</span></span>
+                        </div>
+                        <div class="receipt-divider"></div>
+                        <p style="text-align: center; font-size: 11px;">Thank you for your valued patronage!</p>
+                        <p style="text-align: center; font-size: 9px; margin-top:5px; color:#555;">Automated System Verified</p>
+                    </div>
+
+                    <div style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <button class="btn btn-secondary" onclick="triggerReceiptPrint();">
+                            <i class="fas fa-print"></i> Direct Print
+                        </button>
+                        <button class="btn btn-primary" onclick="exportReceiptPDF()">
+                            <i class="fas fa-file-pdf"></i> Save as PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL 2: STOCK MANAGEMENT -->
+    <div id="panel-stock" class="app-panel">
+        <div class="card">
+            <div class="card-title">
+                <div>
+                    <i class="fas fa-boxes-stacked" style="color: var(--primary);"></i>
+                    Master Fabric Stock Registration & Management Catalog
+                </div>
+            </div>
+
+            <div class="stock-adder-bar">
+                <div>
+                    <label for="new-stock-name"><i class="fas fa-plus-circle"></i> Create New Fabric Stock Item</label>
+                    <input type="text" id="new-stock-name" placeholder="e.g., Luxury Wagambari Gold">
+                </div>
+                <div>
+                    <label for="new-stock-price">Base Price Valuation (₦)</label>
+                    <input type="number" id="new-stock-price" placeholder="45000">
+                </div>
+                <div>
+                    <button class="btn btn-primary" onclick="addNewStockToInventory()">
+                        <i class="fas fa-save"></i> Register Item
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Stock Item Identity Code</th>
+                            <th>Fabric Description Name</th>
+                            <th>Current Base Price Valuation (₦)</th>
+                            <th style="text-align: right;">Administrative Control Options</th>
+                        </tr>
+                    </thead>
+                    <tbody id="master-stock-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL 3: AUDIT LEDGER LOGS -->
+    <div id="panel-logs" class="app-panel">
+        <div class="card">
+            <div class="card-title">
+                <div>
+                    <i class="fas fa-history" style="color: var(--secondary);"></i>
+                    Archival Log Audit History Ledger (Continuous System Vault)
+                </div>
+                <div style="gap:8px;">
+                    <button class="btn btn-accent" style="padding: 6px 14px; font-size:12px;" onclick="printFilteredLedger()">
+                        <i class="fas fa-print"></i> Print Filtered Ledger
+                    </button>
+                    <button class="btn btn-danger" style="padding: 6px 14px; font-size:12px;" onclick="wipeAllLogs()">
+                        <i class="fas fa-dumpster"></i> Purge Entire Audit Vault
+                    </button>
+                </div>
+            </div>
+
+            <!-- GOOGLE BACKUP & STORAGE VAULT INTERFACE -->
+            <div class="sync-toolbar">
+                <div style="flex: 1; min-width: 250px;">
+                    <p style="font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 2px;">
+                        <i class="fab fa-google" style="color:#ea4335;"></i> Google Drive & Gmail Cloud Backup Tool
+                    </p>
+                    <p style="font-size: 11px; color: var(--text-muted);">Download system data arrays to save directly into Google Drive or attach to Gmail backups.</p>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button class="btn btn-success" style="padding: 8px 16px; font-size: 12px; margin-top:0;" onclick="exportSystemBackupJSON()">
+                        <i class="fas fa-cloud-download-alt"></i> Export Cloud Backup File
+                    </button>
+                    <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 12px;" onclick="document.getElementById('import-file-input').click()">
+                        <i class="fas fa-cloud-upload-alt"></i> Restore Backup
+                    </button>
+                    <input type="file" id="import-file-input" style="display: none;" accept=".json" onchange="importSystemBackupJSON(event)">
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 20px; max-width: 300px;">
+                <label for="log-filter">Filter Log Historical Scope</label>
+                <select id="log-filter" onchange="filterLogs()">
+                    <option value="all">Show All Logs (Full Backup Vault)</option>
+                    <option value="today">Today's Active Transactions</option>
+                    <option value="months">Historical Backup Archives</option>
+                </select>
+            </div>
+
+            <div class="table-responsive" id="ledger-print-wrapper">
+                <div class="only-print-header" style="display:none; text-align:center; margin-bottom:20px; font-family:'Courier New', monospace;">
+                    <h2>AMIB INTERNATIONAL - AUDIT LEDGER REPORT</h2>
+                    <p>Generated via Enterprise Terminal System Matrix</p>
+                    <div style="border-bottom: 2px dashed #000; margin-top:10px; margin-bottom:15px;"></div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Transaction ID</th>
+                            <th>Items Ordered Matrix Description</th>
+                            <th>Total Revenue</th>
+                            <th>Status Badge</th>
+                            <th class="hide-on-print" style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logs-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // System Sample Inventory Master Backup Arrays
+    const initialInventoryDataset = [
+        { id: 1, name: "Premium Getzner XL", price: 45000 },
+        { id: 2, name: "Super Wagambari Deluxe", price: 65000 },
+        { id: 3, name: "Exclusive Brocade Shadda", price: 35000 },
+        { id: 4, name: "Bazin Riche (VVIP Selection)", price: 85000 },
+        { id: 5, name: "Cashmere Executive Material", price: 28000 }
+    ];
+
+    // Read directly from secure persistent storage arrays
+    let inventoryProducts = JSON.parse(localStorage.getItem('amib_inventory')) || initialInventoryDataset;
+    let liveCart = JSON.parse(localStorage.getItem('amib_cart')) || [];
+    let transactionHistory = JSON.parse(localStorage.getItem('amib_history')) || [];
+
+    // Initialize mock logs if data tables are clean
+    if (transactionHistory.length === 0) {
+        generateOneYearMockLogs();
+    }
+
+    // Explicitly commit tracking arrays to system space
+    function saveDataToLocalStorage() {
+        localStorage.setItem('amib_inventory', JSON.stringify(inventoryProducts));
+        localStorage.setItem('amib_cart', JSON.stringify(liveCart));
+        localStorage.setItem('amib_history', JSON.stringify(transactionHistory));
+    }
+
+    // Navigation Panels Controller Matrix
+    function switchPanel(panelName) {
+        document.querySelectorAll('.app-panel').forEach(p => p.classList.remove('active-panel'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+        if (panelName === 'terminal') {
+            document.getElementById('panel-terminal').classList.add('active-panel');
+            document.getElementById('btn-term').classList.add('active');
+        } else if (panelName === 'stock') {
+            document.getElementById('panel-stock').classList.add('active-panel');
+            document.getElementById('btn-stock').classList.add('active');
+            renderMasterStockTable();
+        } else if (panelName === 'logs') {
+            document.getElementById('panel-logs').classList.add('active-panel');
+            document.getElementById('btn-logs').classList.add('active');
+            renderLogsTable();
+        }
+    }
+
+    // Secure Gate Authorization Engine Verification
+    function validateAppAccess() {
+        const userField = document.getElementById('login-username').value;
+        const passField = document.getElementById('login-password').value;
+
+        if (userField === "admin" && passField === "1234") {
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('app-wrapper').style.display = 'block';
+            
+            // Render structural layout elements
+            populateProductDropdown();
+            updateUnitPrice();
+            runLiveClock();
+            renderCart();
+            renderMasterStockTable();
+            renderLogsTable();
+        } else {
+            alert("Invalid Credentials! Please provide an authentic operator code.");
+        }
+    }
+
+    function logOutTerminal() {
+        document.getElementById('app-wrapper').style.display = 'none';
+        document.getElementById('login-overlay').style.display = 'flex';
+    }
+
+    // Dynamic Live Precision System Clock Engine
+    function runLiveClock() {
+        setInterval(() => {
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+            const formattedTime = now.toLocaleTimeString('en-US', { hour12: false });
+            const clockEl = document.getElementById('live-clock');
+            if (clockEl) {
+                clockEl.innerHTML = `<i class="far fa-clock"></i> ${formattedDate} | ${formattedTime}`;
+            }
+        }, 1000);
+    }
+
+    // Dynamic Option Form Population Framework
+    function populateProductDropdown() {
+        const select = document.getElementById('product-select');
+        if(!select) return;
+        select.innerHTML = '';
+        if(inventoryProducts.length === 0) {
+            let opt = document.createElement('option');
+            opt.innerText = "-- No Fabrics Registered --";
+            opt.value = "";
+            select.appendChild(opt);
+            document.getElementById('item-price').value = 0;
+            return;
+        }
+        inventoryProducts.forEach(prod => {
+            let opt = document.createElement('option');
+            opt.value = prod.id;
+            opt.innerText = prod.name;
+            select.appendChild(opt);
+        });
+    }
+
+    // Selection Value Price Trigger Updates
+    function updateUnitPrice() {
+        const productId = document.getElementById('product-select').value;
+        const product = inventoryProducts.find(p => p.id == productId);
+        if(product) {
+            document.getElementById('item-price').value = product.price;
+        }
+    }
+
+    // Add elements into terminal processing workspace queue
+    function addToCart() {
+        const productId = document.getElementById('product-select').value;
+        const customPrice = parseFloat(document.getElementById('item-price').value); 
+        const quantity = parseInt(document.getElementById('item-qty').value);
+        const product = inventoryProducts.find(p => p.id == productId);
+
+        if(!product) {
+            alert("Please register or select an active stock item framework.");
+            return;
+        }
+        if(isNaN(customPrice) || customPrice < 0) {
+            alert("Please input a valid price configuration matrix.");
+            return;
+        }
+        if(isNaN(quantity) || quantity <= 0) {
+            alert("Please input a valid structural unit quantity.");
+            return;
+        }
+
+        const transactionProductInstance = {
+            id: product.id,
+            name: product.name,
+            price: customPrice 
+        };
+
+        const existingCartItem = liveCart.find(item => item.product.id === product.id && item.product.price === customPrice);
+        
+        if(existingCartItem) {
+            existingCartItem.quantity += quantity;
+        } else {
+            liveCart.push({ product: transactionProductInstance, quantity });
+        }
+
+        saveDataToLocalStorage();
+        renderCart();
+    }
+
+    function removeFromCart(index) {
+        liveCart.splice(index, 1);
+        saveDataToLocalStorage();
+        renderCart();
+    }
+
+    // Render interactive Cart Table UI workspace
+    function renderCart() {
+        const body = document.getElementById('cart-table-body');
+        if(!body) return;
+        body.innerHTML = '';
+        let grandTotal = 0;
+
+        liveCart.forEach((item, index) => {
+            let rowTotal = item.product.price * item.quantity;
+            grandTotal += rowTotal;
+
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="font-weight:600;">${item.product.name}</td>
+                <td>₦${item.product.price.toLocaleString()}</td>
+                <td>${item.quantity}</td>
+                <td style="font-weight:600;">₦${rowTotal.toLocaleString()}</td>
+                <td>
+                    <button class="btn btn-danger" onclick="removeFromCart(${index})" style="padding: 6px 10px; font-size:12px;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+            body.appendChild(tr);
+        });
+
+        document.getElementById('cart-grand-total').innerText = grandTotal.toLocaleString('en-US', {minimumFractionDigits: 2});
+    }
+
+    // Process checkout terminal pipelines
+    function processSale() {
+        if(liveCart.length === 0) {
+            alert("Process Denied: Terminal workspace calculation lines are empty.");
+            return;
+        }
+
+        const now = new Date();
+        const invoiceNumber = "AMIBINV-" + Math.floor(100000 + Math.random() * 900000);
+        let totalAmount = 0;
+
+        document.getElementById('receipt-date').innerText = now.toLocaleDateString();
+        document.getElementById('receipt-time').innerText = now.toLocaleTimeString();
+        document.getElementById('receipt-invoice-id').innerText = "#" + invoiceNumber;
+
+        const receiptItemsList = document.getElementById('receipt-items-list');
+        receiptItemsList.innerHTML = '';
+
+        let itemsLoggedDescription = [];
+
+        liveCart.forEach(item => {
+            let subtotal = item.product.price * item.quantity;
+            totalAmount += subtotal;
+            itemsLoggedDescription.push(`${item.product.name} (x${item.quantity})`);
+
+            let div = document.createElement('div');
+            div.className = 'receipt-row';
+            div.innerHTML = `
+                <span>${item.product.name} x${item.quantity}</span>
+                <span>₦${subtotal.toLocaleString()}</span>
+            `;
+            receiptItemsList.appendChild(div);
+        });
+
+        document.getElementById('receipt-total-amount').innerText = totalAmount.toLocaleString('en-US', {minimumFractionDigits:2});
+
+        const dynamicLog = {
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            timestamp: now.toLocaleString(),
+            invoice: invoiceNumber,
+            description: itemsLoggedDescription.join(', '),
+            total: totalAmount,
+            scope: 'today'
+        };
+
+        transactionHistory.unshift(dynamicLog);
+        liveCart = [];
+        
+        saveDataToLocalStorage();
+        renderCart();
+        renderLogsTable();
+        alert("Transaction checked out successfully. Local system ledger records updated.");
+    }
+
+    /* --- PANEL 2 CONTROLS: MASTER FABRIC REGISTRATION SERVICES --- */
+    function renderMasterStockTable() {
+        const body = document.getElementById('master-stock-table-body');
+        if(!body) return;
+        body.innerHTML = '';
+
+        if(inventoryProducts.length === 0) {
+            body.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No stock items present in active memory catalog records.</td></tr>`;
+            return;
+        }
+
+        inventoryProducts.forEach((product) => {
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="font-family: monospace; font-weight:600;">#PROD-00${product.id}</td>
+                <td>
+                    <input type="text" id="edit-name-${product.id}" value="${product.name}" style="padding: 6px 12px; font-size:13px;">
+                </td>
+                <td>
+                    <input type="number" id="edit-price-${product.id}" value="${product.price}" style="padding: 6px 12px; font-size:13px; max-width: 150px;">
+                </td>
+                <td style="text-align: right; display: flex; gap: 8px; justify-content: flex-end;">
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size:12px;" onclick="saveStockItemEdits(${product.id})">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <button class="btn btn-danger" style="padding: 6px 12px; font-size:12px;" onclick="deleteStockItemPermanently(${product.id})">
+                        <i class="fas fa-trash-can"></i> Delete Stock
+                    </button>
+                </td>
+            `;
+            body.appendChild(tr);
+        });
+    }
+
+    function addNewStockToInventory() {
+        const nameInput = document.getElementById('new-stock-name').value.trim();
+        const priceInput = parseFloat(document.getElementById('new-stock-price').value);
+
+        if (!nameInput || isNaN(priceInput) || priceInput <= 0) {
+            alert("Please provide an authentic Fabric Name and valid Valuation Base Price.");
+            return;
+        }
+
+        const newId = inventoryProducts.length > 0 ? Math.max(...inventoryProducts.map(p => p.id)) + 1 : 1;
+        
+        inventoryProducts.push({
+            id: newId,
+            name: nameInput,
+            price: priceInput
+        });
+
+        saveDataToLocalStorage();
+        populateProductDropdown();
+        updateUnitPrice();
+        renderMasterStockTable();
+
+        document.getElementById('new-stock-name').value = '';
+        document.getElementById('new-stock-price').value = '';
+        alert(`Successfully registered "${nameInput}" into active textile master catalog records!`);
+    }
+
+    function saveStockItemEdits(id) {
+        const editedName = document.getElementById(`edit-name-${id}`).value.trim();
+        const editedPrice = parseFloat(document.getElementById(`edit-price-${id}`).value);
+
+        if(!editedName || isNaN(editedPrice) || editedPrice < 0) {
+            alert("Invalid configuration matrix details provided. Action aborted.");
+            return;
+        }
+
+        const productIndex = inventoryProducts.findIndex(p => p.id === id);
+        if(productIndex > -1) {
+            inventoryProducts[productIndex].name = editedName;
+            inventoryProducts[productIndex].price = editedPrice;
+            
+            saveDataToLocalStorage();
+            populateProductDropdown();
+            updateUnitPrice();
+            renderMasterStockTable();
+            alert("Fabric item parameters edited and successfully verified inside vault storage.");
+        }
+    }
+
+    function deleteStockItemPermanently(id) {
+        if(confirm("Are you absolutely sure you want to delete this structural stock row from master inventory records permanently?")) {
+            inventoryProducts = inventoryProducts.filter(p => p.id !== id);
+            saveDataToLocalStorage();
+            populateProductDropdown();
+            updateUnitPrice();
+            renderMasterStockTable();
+        }
+    }
+
+    /* --- PANEL 3 CONTROLS: AUDIT HISTORY VAULT TERMINAL SERVICES --- */
+    function generateOneYearMockLogs() {
+        const historicalProducts = ["Premium Getzner", "Wagambari Shadda", "Bazin Riche Lineage", "Exclusive Cashmere Fabric"];
+        
+        for (let i = 0; i < 8; i++) {
+            let pastDate = new Date();
+            pastDate.setMonth(pastDate.getMonth() - Math.floor(Math.random() * 11)); 
+            
+            let randomRevenue = Math.floor(Math.random() * 3 + 1) * 35000;
+            transactionHistory.push({
+                id: Date.now() + Math.floor(Math.random() * 100000),
+                timestamp: pastDate.toLocaleDateString() + ", " + pastDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                invoice: "AMIBINV-" + Math.floor(200000 + Math.random() * 800000),
+                description: historicalProducts[Math.floor(Math.random() * historicalProducts.length)] + " Bulk Pack",
+                total: randomRevenue,
+                scope: 'months'
+            });
+        }
+        saveDataToLocalStorage();
+    }
+
+    function renderLogsTable() {
+        const filterValue = document.getElementById('log-filter').value;
+        const body = document.getElementById('logs-table-body');
+        if(!body) return;
+        body.innerHTML = '';
+
+        if(transactionHistory.length === 0) {
+            body.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No archival accounting statements logged inside current storage system.</td></tr>`;
+            return;
+        }
+
+        transactionHistory.forEach(log => {
+            if(filterValue !== 'all' && log.scope !== filterValue) return;
+
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${log.timestamp}</td>
+                <td style="font-family:monospace; font-weight:600;">#${log.invoice}</td>
+                <td style="max-width:280px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${log.description}">${log.description}</td>
+                <td style="font-weight:600; color:var(--dark);">₦${log.total.toLocaleString()}</td>
+                <td><span class="badge badge-success">Archived Vault</span></td>
+                <td class="hide-on-print" style="text-align: right;">
+                    <button class="btn btn-danger" style="padding: 6px 10px; font-size:12px;" onclick="deleteSingleLogItem(${log.id})">
+                        <i class="fas fa-trash"></i> Delete Row
+                    </button>
+                </td>
+            `;
+            body.appendChild(tr);
+        });
+    }
+
+    function filterLogs() {
+        renderLogsTable();
+    }
+
+    function deleteSingleLogItem(id) {
+        if(confirm("Purge individual record index allocation row? This action modifies the structural audit data permanently.")) {
+            transactionHistory = transactionHistory.filter(l => l.id !== id);
+            saveDataToLocalStorage();
+            renderLogsTable();
+        }
+    }
+
+    function wipeAllLogs() {
+        if(confirm("CRITICAL WARNING: This administrative execution purges the entire past structural transactions timeline vault. Proceed?")) {
+            transactionHistory = [];
+            saveDataToLocalStorage();
+            renderLogsTable();
+        }
+    }
+
+    /* --- HARDWARE INTERFACE PRINTING AND SYSTEM ACTIONS --- */
+    function triggerReceiptPrint() {
+        const invoiceId = document.getElementById('receipt-invoice-id').innerText;
+        if(invoiceId === "#AMIB-0000" || invoiceId === "") {
+            alert("Print Command Denied: Process a valid active transaction item matrix order first.");
+            return;
+        }
+        window.print();
+    }
+
+    // Clean execution matrix to print Ledger Arrays
+    function printFilteredLedger() {
+        const logContainer = document.getElementById('ledger-print-wrapper');
+        const printHeader = logContainer.querySelector('.only-print-header');
+        
+        // Inject printing view styles safely
+        printHeader.style.display = 'block';
+        logContainer.classList.add('printable-ledger-view');
+        
+        // Add style override to selectively drop visual table delete cells on printed papers
+        const styleBlock = document.createElement('style');
+        styleBlock.id = "ledger-print-override-style";
+        styleBlock.innerHTML = "@media print { body * { visibility: hidden !important; } .printable-ledger-view, .printable-ledger-view * { visibility: visible !important; } .hide-on-print { display: none !important; } }";
+        document.head.appendChild(styleBlock);
+
+        window.print();
+
+        // Safely strip clean print structural styles post print closure
+        printHeader.style.display = 'none';
+        logContainer.classList.remove('printable-ledger-view');
+        if(document.getElementById("ledger-print-override-style")) {
+            document.getElementById("ledger-print-override-style").remove();
+        }
+    }
+
+    // Export PDF System Processing Feature via Client-Side Engine
+    function exportReceiptPDF() {
+        const element = document.getElementById('receipt-print-area');
+        const invoiceId = document.getElementById('receipt-invoice-id').innerText.replace("#", "");
+        
+        if(invoiceId === "AMIB-0000" || invoiceId === "") {
+            alert("PDF Export Denied: Cart terminal invoice workspace context is empty.");
+            return;
+        }
+
+        const configOptions = {
+            margin:       12,
+            filename:     `Amib_International_Receipt_${invoiceId}.pdf`,
+            image:        { type: 'jpeg', quality: 0.99 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(configOptions).from(element).save();
+    }
+
+    /* --- CLOUD BACKUP EXPORT & IMPORT MODULE (GOOGLE DRIVE / GMAIL ECOSYSTEM) --- */
+    function exportSystemBackupJSON() {
+        const backupBundle = {
+            systemIdent: "AMIB_ENTERPRISE_SYSTEM_VAULT",
+            timestamp: new Date().toISOString(),
+            inventory: inventoryProducts,
+            history: transactionHistory
+        };
+
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupBundle, null, 2));
+        const downloadAnchor = document.createElement('a');
+        
+        const fileStamp = new Date().toISOString().slice(0,10);
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `AMIB_Database_CloudBackup_${fileStamp}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    function importSystemBackupJSON(event) {
+        const fileField = event.target;
+        if (!fileField.files || fileField.files.length === 0) return;
+
+        const uploadedFile = fileField.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            try {
+                const parsedData = JSON.parse(e.target.result);
+                if (parsedData.systemIdent !== "AMIB_ENTERPRISE_SYSTEM_VAULT") {
+                    throw new Error("Invalid signature key pattern found inside the selected backup file.");
+                }
+
+                if (confirm("Valid Backup Identified. Overwrite current local browser terminal dataset with this backup file?")) {
+                    inventoryProducts = parsedData.inventory || [];
+                    transactionHistory = parsedData.history || [];
+                    
+                    saveDataToLocalStorage();
+                    populateProductDropdown();
+                    updateUnitPrice();
+                    renderMasterStockTable();
+                    renderLogsTable();
+                    
+                    alert("System memory cache overwritten. Vault database has been restored successfully.");
+                }
+            } catch (err) {
+                alert("Database System Failure: Verification denied. Details: " + err.message);
+            }
+        };
+        reader.readAsText(uploadedFile);
+    }
+</script>
+</body>
+</html>
